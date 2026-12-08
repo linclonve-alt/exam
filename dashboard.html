@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Dashboard</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#15202e;--mute:#5b6878;--line:#d3dae4;--acc:#1f4fb4;--ok:#17703a;--okbg:#e3f4ea;--bad:#b3261e;--badbg:#fbe7e5;--sel:#e6edfb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10151d;--card:#18202b;--ink:#e8edf4;--mute:#9aa7b8;--line:#2c3746;--acc:#7da2f2;--ok:#6fd49a;--okbg:#14301f;--bad:#ff8a80;--badbg:#3a1a18;--sel:#1f2d49}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 14px 60px}
+main{max-width:780px;margin:0 auto}
+header{padding:34px 0 10px}
+h1{font:700 28px/1.2 Georgia,"Times New Roman",serif;margin:0 0 8px}
+header p{margin:0;color:var(--mute)}
+.bar{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5;border-bottom:1px solid var(--line);margin-bottom:18px}
+.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--acc);transition:width .2s}
+#cnt{font-size:13px;color:var(--mute);margin-top:4px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 18px 12px;margin-bottom:16px}
+.cat{font-size:13px;color:var(--acc);font-weight:600;margin-bottom:6px}
+.q h3{margin:0 0 12px;font-size:16.5px;font-weight:600}
+label{display:block;border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin:0 0 8px;cursor:pointer}
+label:hover{border-color:var(--acc)}
+label:has(input:checked){background:var(--sel);border-color:var(--acc)}
+input{margin-right:8px}
+input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ok{background:var(--okbg)!important;border-color:var(--ok)!important}
+.no{background:var(--badbg)!important;border-color:var(--bad)!important}
+.why{margin:6px 0 6px;padding:10px 12px;border-left:4px solid var(--acc);background:var(--sel);font-size:14.5px}
+button{font:600 16px inherit;font-family:inherit;background:var(--acc);color:#fff;border:0;border-radius:6px;padding:12px 26px;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) button{color:#10151d}}
+button.alt{background:transparent;color:var(--acc);border:1px solid var(--acc);margin-left:8px}
+#res{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px;margin-bottom:18px;display:none}
+#res h2{margin:0 0 6px;font:700 24px Georgia,serif}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:14.5px}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+
+.gate{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:22px;margin-top:14px}
+.gate h2{margin:0 0 4px;font:700 20px Georgia,serif}
+.gate p{margin:0 0 14px;color:var(--mute);font-size:14.5px}
+.fld{display:block;border:0;padding:0;margin:0 0 14px;cursor:default;font-size:14.5px;font-weight:600}
+.fld:hover{border:0}
+.fld input[type=text],.fld input[type=email],.fld input[type=password]{display:block;width:100%;margin:6px 0 0;padding:10px 12px;font:16px inherit;font-family:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.err{color:var(--bad);font-size:14.5px;margin:0 0 12px;min-height:1px}
+.rules{font-size:14.5px;margin:0 0 16px;padding-left:20px}
+#exam,#done{display:none}
+.bar{display:none}
+button:disabled{opacity:.5;cursor:default}
+
+main{max-width:1000px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.st{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.st b{display:block;font-size:24px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tools input{flex:1;min-width:180px;padding:9px 12px;font:15px inherit;font-family:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+th{cursor:pointer;white-space:nowrap}
+td.p{color:var(--ok);font-weight:600} td.f{color:var(--bad);font-weight:600}
+details{margin:0} summary{cursor:pointer;color:var(--acc)}
+.det{font-size:13.5px;padding:6px 0;color:var(--mute)}
+#dash{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Exam Dashboard</h1><p>Scores of all examinees.</p></header>
+<section class="gate" id="lock">
+<h2>Admin access</h2><p>Enter the password to see the scores.</p>
+<label class="fld">Password<input type="password" id="pw" autocomplete="off"></label>
+<div class="err" id="perr" role="alert"></div>
+<button type="button" id="go">Open dashboard</button>
+</section>
+<div id="dash">
+<div class="stats" id="stats"></div>
+<div class="tools"><input id="q" placeholder="Search name or Gmail"><button type="button" id="ref">Refresh</button><button type="button" class="alt" id="csv">Download CSV</button></div>
+<div class="err" id="derr"></div>
+<div class="tw"><table><thead><tr><th data-k="name">Name</th><th data-k="email">Gmail</th><th data-k="score">Score</th><th data-k="pct">%</th><th>Result</th><th>Per category</th><th data-k="durationSec">Time</th><th data-k="ts">Submitted</th><th>Answers</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const db=getFirestore(initializeApp({
+  apiKey:"AIzaSyAqFOI0uXKxoahzi7sZxkHkoE3UJ3WJto0",authDomain:"examdb-2cfcd.firebaseapp.com",projectId:"examdb-2cfcd",
+  storageBucket:"examdb-2cfcd.firebasestorage.app",messagingSenderId:"1007068520776",appId:"1:1007068520776:web:25d4e8ab615eed53aed37d"}));
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PASS=80;let data=[],sk="ts",asc=false;
+function open(){$("lock").style.display="none";$("dash").style.display="block";load()}
+try{if(sessionStorage.getItem("lg_admin")==="1")open()}catch(e){}
+$("go").onclick=()=>{if($("pw").value==="makruebeth"){try{sessionStorage.setItem("lg_admin","1")}catch(e){}open()}else $("perr").textContent="Wrong password."};
+$("pw").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
+async function load(){
+  $("derr").textContent="Loading...";
+  try{const s=await getDocs(collection(db,"exam_results"));
+    data=s.docs.map(d=>{const x=d.data();return {...x,ts:x.submittedAt?x.submittedAt.toMillis():0}});$("derr").textContent="";render()}
+  catch(e){$("derr").textContent="Cannot load data. Check Firestore rules and internet."}
+}
+function view(){const t=$("q").value.toLowerCase();
+  return data.filter(r=>(r.name+" "+r.email).toLowerCase().includes(t)).sort((a,b)=>{const x=a[sk],y=b[sk];return (x>y?1:x<y?-1:0)*(asc?1:-1)})}
+function render(){
+  const v=view(),n=data.length,avg=n?Math.round(data.reduce((s,r)=>s+r.pct,0)/n):0,ps=data.filter(r=>r.pct>=PASS).length;
+  $("stats").innerHTML=`<div class="st"><b>${n}</b>Examinees</div><div class="st"><b>${avg}%</b>Average score</div><div class="st"><b>${ps}</b>Passed (80%+)</div><div class="st"><b>${n-ps}</b>Not passed</div>`;
+  $("rows").innerHTML=v.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.email)}</td><td>${r.score} / ${r.total}</td><td>${r.pct}%</td><td class="${r.pct>=PASS?"p":"f"}">${r.pct>=PASS?"Passed":"Not passed"}</td>
+   <td>${Object.entries(r.byCategory||{}).map(([k,o])=>esc(k)+" "+o.score+"/"+o.total).join("<br>")}</td><td>${r.durationSec?Math.floor(r.durationSec/60)+"m "+r.durationSec%60+"s":""}</td>
+   <td>${r.ts?new Date(r.ts).toLocaleString():""}</td>
+   <td><details><summary>View</summary>${(r.answers||[]).map(a=>`<div class="det">${a.n}. ${a.correct?"Correct":"Wrong"}: ${esc(a.picked??"(no answer)")}</div>`).join("")}</details></td></tr>`).join("")||'<tr><td colspan="9">No results yet.</td></tr>';
+}
+document.querySelectorAll("th[data-k]").forEach(h=>h.onclick=()=>{const k=h.dataset.k;asc=sk===k?!asc:false;sk=k;render()});
+$("q").oninput=render;$("ref").onclick=load;
+$("csv").onclick=()=>{
+  const c=s=>{s=String(s??"");if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const L=[["Name","Gmail","Score","Total","Percent","Result","Seconds","Submitted"].map(c).join(",")].concat(view().map(r=>[r.name,r.email,r.score,r.total,r.pct,r.pct>=PASS?"Passed":"Not passed",r.durationSec,r.ts?new Date(r.ts).toISOString():""].map(c).join(",")));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\n")],{type:"text/csv"}));a.download="exam_scores.csv";a.click();
+};
+</script>
+</body>
+</html>

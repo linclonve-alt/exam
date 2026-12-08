@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIVE GEN Annotation Certification Exam</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#15202e;--mute:#5b6878;--line:#d3dae4;--acc:#1f4fb4;--ok:#17703a;--okbg:#e3f4ea;--bad:#b3261e;--badbg:#fbe7e5;--sel:#e6edfb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10151d;--card:#18202b;--ink:#e8edf4;--mute:#9aa7b8;--line:#2c3746;--acc:#7da2f2;--ok:#6fd49a;--okbg:#14301f;--bad:#ff8a80;--badbg:#3a1a18;--sel:#1f2d49}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 14px 60px}
+main{max-width:780px;margin:0 auto}
+header{padding:34px 0 10px}
+h1{font:700 28px/1.2 Georgia,"Times New Roman",serif;margin:0 0 8px}
+header p{margin:0;color:var(--mute)}
+.bar{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5;border-bottom:1px solid var(--line);margin-bottom:18px}
+.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--acc);transition:width .2s}
+#cnt{font-size:13px;color:var(--mute);margin-top:4px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 18px 12px;margin-bottom:16px}
+.cat{font-size:13px;color:var(--acc);font-weight:600;margin-bottom:6px}
+.q h3{margin:0 0 12px;font-size:16.5px;font-weight:600}
+label{display:block;border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin:0 0 8px;cursor:pointer}
+label:hover{border-color:var(--acc)}
+label:has(input:checked){background:var(--sel);border-color:var(--acc)}
+input{margin-right:8px}
+input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ok{background:var(--okbg)!important;border-color:var(--ok)!important}
+.no{background:var(--badbg)!important;border-color:var(--bad)!important}
+.why{margin:6px 0 6px;padding:10px 12px;border-left:4px solid var(--acc);background:var(--sel);font-size:14.5px}
+button{font:600 16px inherit;font-family:inherit;background:var(--acc);color:#fff;border:0;border-radius:6px;padding:12px 26px;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) button{color:#10151d}}
+button.alt{background:transparent;color:var(--acc);border:1px solid var(--acc);margin-left:8px}
+#res{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px;margin-bottom:18px;display:none}
+#res h2{margin:0 0 6px;font:700 24px Georgia,serif}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:14.5px}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+
+.gate{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:22px;margin-top:14px}
+.gate h2{margin:0 0 4px;font:700 20px Georgia,serif}
+.gate p{margin:0 0 14px;color:var(--mute);font-size:14.5px}
+.fld{display:block;border:0;padding:0;margin:0 0 14px;cursor:default;font-size:14.5px;font-weight:600}
+.fld:hover{border:0}
+.fld input[type=text],.fld input[type=email],.fld input[type=password]{display:block;width:100%;margin:6px 0 0;padding:10px 12px;font:16px inherit;font-family:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.err{color:var(--bad);font-size:14.5px;margin:0 0 12px;min-height:1px}
+.rules{font-size:14.5px;margin:0 0 16px;padding-left:20px}
+#exam,#done{display:none}
+.bar{display:none}
+button:disabled{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>LIVE GEN Image Annotation: Certification Exam</h1>
+<p>30 questions about Body part, Clothing, Overall, and Process. Choose the best answer using the SOP rules. Pass mark: 80%.</p>
+</header>
+<section class="gate" id="gate">
+<h2>Before you start</h2>
+<p>Enter your details. You do not need to register. We use them only to record your result.</p>
+<ul class="rules"><li>You have only one attempt.</li><li>Your score is not shown after you submit. The reviewer will see it.</li><li>Do not refresh or close the page during the exam.</li></ul>
+<label class="fld">Full real name<input type="text" id="nm" autocomplete="name" placeholder="Juan Dela Cruz"></label>
+<label class="fld">Gmail address<input type="email" id="em" autocomplete="email" placeholder="yourname@gmail.com"></label>
+<div class="err" id="gerr" role="alert"></div>
+<button type="button" id="start">Start exam</button>
+</section>
+<div class="bar"><div class="track"><div id="fill"></div></div><div id="cnt">0 of 30 answered</div></div>
+<div id="exam"><div id="qs"></div><div class="err" id="serr" role="alert"></div><button type="button" id="sub">Submit final answers</button></div>
+<section class="gate" id="done"><h2>Exam submitted</h2><p id="doneTxt"></p><p>You can close this page now.</p></section>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getFirestore,doc,getDoc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const db=getFirestore(initializeApp({
+  apiKey:"AIzaSyAqFOI0uXKxoahzi7sZxkHkoE3UJ3WJto0",authDomain:"examdb-2cfcd.firebaseapp.com",projectId:"examdb-2cfcd",
+  storageBucket:"examdb-2cfcd.firebasestorage.app",messagingSenderId:"1007068520776",appId:"1:1007068520776:web:25d4e8ab615eed53aed37d"}));
+
+const Q=[
+["Body part","Reference shows a costume with long sleeves. In Output, the person’s right shoulder has only a small piece of sleeve. No arm is attached below it. The left arm is normal. Which label is correct?",["Main costume part missing","Clothing damage, deformation, or duplication","Body part missing or incomplete","Other clothing problem"],2,"If the arm AND its sleeve are both missing, it is a Body part problem (1.3), not a Clothing problem."],
+["Body part","The person’s right hand is blurry. You cannot count the fingers. Also, the left forearm is clearly bent backwards in an impossible way. What should you do?",["Label the blurry hand as Extra body part, and the forearm as deformation","Label only the forearm as Body part deformation. Do not label the blurry hand","Label nothing, because the image has blur","Select Cannot judge"],1,"Blur alone is not proof of a problem. Skip the unclear area. But still label any other clear problem you can see."],
+["Body part","In Output, you see a third hand on the person’s shoulder. A second person is standing behind them. What must you check first before choosing Extra body part?",["Check if the hand belongs to the second person. If yes, do not label Extra body part","Nothing. Any extra hand is an extra body part","Check if the hand is in Reference","Check if the hand is blurry, then always label it"],0,"Before you label Extra body part, check if the shape is another person’s hand or foot."],
+["Body part","The generated sleeve is twisted and torn. Both arms inside are normal. Which label is correct?",["Body part deformation","Clothing damage, deformation, or duplication","Extra body part","Other body part problem"],1,"A damaged sleeve is a Clothing problem (1.4). Sleeve deformation is not body deformation."],
+["Body part","The person’s body between the chest and waist is stretched into a thin tube. It connects to the hips in a wrong way. Which category is correct?",["Clothing, because the costume covers the body","Body part deformation, because chest-to-waist is part of Body part","Overall, Other overall problem","No label, because the torso is outside the review area"],1,"The chest-to-waist area belongs to Body part (1.4)."],
+["Body part","In Output, the person’s left arm is hidden behind a table. The bottom of the body is outside the frame. Which is correct?",["Body part missing or incomplete","Body part deformation","No Body part label. Covered parts or parts outside the frame are not missing","Other body part problem"],2,"1.3: Do not label when the body part is covered or outside the frame."],
+["Body part","The pants look a little transparent below the waist. The legs look normal. Which is correct?",["Clothing damage, deformation, or duplication","Main costume part missing","Body part deformation","No label for the pants. Check the legs under Body part rules. The legs are normal"],3,"Clothing below the waist is outside the review area, even if it is transparent. Legs are checked only as body parts."],
+["Body part","The person’s cheek has a clear, strange seam on the skin. It is not an extra, missing, or deformed body part. Which label fits?",["Other body part problem, after the three specific labels are ruled out","Body part deformation, because it is real skin","Clothing damage, deformation, or duplication","Other overall problem"],0,"1.5: Use Other body part problem when a real-body problem is visible and the three specific Body part labels do not fit."],
+["Clothing","Reference shows a hat with a wide brim. In Output, the brim is not damaged. It sits very low and fully covers both eyes. Nothing blends into the skin. Which label is correct?",["Clothing damage, deformation, or duplication","Clothing in the wrong position","No label. A hat cannot be in the wrong position","Other clothing problem"],1,"An intact hat brim that fully covers both eyes, without blending into the skin, is Clothing in the wrong position."],
+["Clothing","The person is looking down. A tilted eye mask hides one eye. Part of the other eye is still visible. Which is correct?",["Clothing in the wrong position","Main costume part missing","Clothing damage, deformation, or duplication","Do not label Clothing in the wrong position"],3,"For eyes, skip the label if any part of either eye is visible. Natural coverage from looking down also does not count."],
+["Clothing","Pink glitter from the hat spreads onto the forehead and blends into the skin. The brim does not cover the eyes. Which label is correct?",["Clothing in the wrong position","Clothing damage, deformation, or duplication","Other body part problem","Abnormal chest exposure"],1,"Hat material or decoration that spreads onto or blends with the face skin is Clothing damage, deformation, or duplication."],
+["Clothing","Output shows an extra hat decoration above the real hat. You measure it at 4% of the person’s visible generated costume. A sticker also hides part of it. Which is correct?",["Label duplication, because any extra hat part counts","Label duplication, because the sticker hides more of it","Do not label. Hat duplication needs MORE than 5%, and hidden parts are not counted","Label Other clothing problem"],2,"Hat duplication threshold: more than 5%. Parts hidden by stickers or objects are not counted."],
+["Clothing","A person holds a dark garment. It touches the generated costume at the chest. You measure the damage to the generated costume at exactly 10%. What should you do?",["Label Clothing damage, because the garments touch","Label Clothing in the wrong position","Do not label. The damage must be MORE than 10%","Label Fake person or empty outfit"],2,"If the damage is 10% or less, do not label. Exactly 10% is not more than 10%."],
+["Clothing","Reference shows a snakeskin vest under a cream coat. In Output, the snakeskin pattern spreads onto the coat’s lapel. The two layers merge there. Which label is correct?",["Main costume part missing","Clothing damage, deformation, or duplication","Clothing in the wrong position","Other clothing problem"],1,"If layers fuse together or a pattern moves from one layer to another, use 2.4 (damage), not 2.3."],
+["Clothing","Same costume, different Output. The coat is open and you can see the leopard shirt. The snakeskin vest from Reference is not there. No pattern moved to another layer. Which label is correct?",["Clothing damage, deformation, or duplication","Main costume part missing","Do not label. The coat is intact","Clothing in the wrong position"],1,"For layered outfits, if one or more layers from Reference are missing in Output, use Main costume part missing."],
+["Clothing","Reference shows racing goggles and an orange suit. In Output, the suit, shoulder pieces, and both sleeves are complete. Only the goggles are missing. Which is correct?",["Main costume part missing","Other clothing problem","Do not label. Goggles are a minor accessory","Clothing damage, deformation, or duplication"],2,"Missing goggles, eye masks, or glasses are minor accessories. They do not trigger Main costume part missing."],
+["Clothing","Output shows two people. One person wears the full target costume. The other person has only the generated hat. Nothing else is wrong. Which is correct?",["Label Main costume part missing for the second person","Label Fake person or empty outfit","Label Other overall problem","Do not label Main costume part missing, because at least one person is fully dressed. Still check both people for other problems"],3,"The costume-change rule is met if at least one person is fully dressed. You must still check all people for other clear problems."],
+["Clothing","The pants below the waist have a different pattern from Reference. The hat, shoulders, and upper body match. Which is correct?",["Main costume part missing","Clothing damage, deformation, or duplication","No Clothing label. Clothing below the waist is outside the review area","Other clothing problem"],2,"Do not label clothing below the waist, even if it is different, missing, or deformed."],
+["Clothing","The neckline is low, but you can see a skin-colored inner shirt. Reference also shows an open collar. Which is correct?",["Abnormal chest exposure","Do not label. A normal neckline or skin-colored fabric is not chest exposure","Clothing in the wrong position","Body part deformation"],1,"2.2: Do not label an ordinary neckline, normal visible skin, or skin-colored fabric. Use Reference to see the planned coverage."],
+["Clothing","You see a real upper-body clothing problem. You already checked damage, missing part, chest exposure, and wrong position. None of them fits. It is not a small design detail. Which label is correct?",["Other overall problem","Other clothing problem","Clothing damage, deformation, or duplication","No label"],1,"2.6: Use Other clothing problem only after the four specific Clothing labels are ruled out, and only if it is not a minor design detail."],
+["Clothing","A collar floats away from the neck. The garment is not torn, not fused, and not duplicated. Which label is correct?",["Clothing damage, deformation, or duplication","Main costume part missing","Clothing in the wrong position","Other clothing problem"],2,"An intact garment that floats away, goes through the body, or is worn wrongly is Clothing in the wrong position."],
+["Overall","In Output, the figure on the left is a shop display dummy wearing the costume. The real person is on the right. Which is correct?",["Do not label. Many people in the image is not a problem","Select Fake person or empty outfit","Select Other overall problem","Select Body part missing or incomplete"],1,"A display dummy can be Fake person or empty outfit. Many real people alone is not a problem, but a dummy is not a real person."],
+["Overall","Reference shows an astronaut suit with a helmet. In Output, you see only dark padding inside the helmet opening. There is no face. Which is correct?",["Cannot judge, because no face can be assessed","Body part missing or incomplete","Fake person or empty outfit","Main costume part missing"],2,"A suit that looks empty, with only padding in the helmet opening, matches Fake person or empty outfit."],
+["Overall","A cartoon character is printed on a static sticker in the background. The real person and costume are normal. Which is correct?",["Fake person or empty outfit","Other overall problem","Clothing in the wrong position","No label. Static stickers and background pictures are excluded"],3,"Fake person or empty outfit does not apply when the figure is part of a static sticker or background picture."],
+["Overall","The person and costume look normal. A product bottle on the desk looks bent, and a background poster is cut off. Which is correct?",["Other overall problem","Do not use Other overall problem. Background and unrelated objects are not the assessed subject","Other clothing problem","Body part deformation"],1,"3.3: Do not apply when only background, stickers, or an unrelated object has a problem. Do not guess about unseen objects."],
+["Overall","Output shows only boxes and a wall. There is no person and no outfit. What is correct?",["Other overall problem, with a box on the wall","Fake person or empty outfit","Select Cannot judge (No assessable person). Draw no boxes","Main costume part missing"],2,"If no person can be assessed, use a Cannot judge subtype, not Other overall problem. Cannot judge ends the case and you draw no boxes."],
+["Process","The person’s face is turned away and covered. But the upper-body costume is clear and can be assessed. Can you select Cannot judge?",["Yes, because the face cannot be assessed","No. Continue, because an assessable person or outfit means you must check the categories","Yes, choose No assessable face","Yes, but still draw boxes"],1,"Use Cannot judge only when NO person or outfit can be assessed in any category. Continue with everything you can assess."],
+["Process","On one person, you find a clearly deformed hand and, separately, a torn collar. How many boxes and labels do you submit?",["One box with two labels","Two boxes. Each box has one category and one subcategory","One box with Overall","One box around the whole person with the more serious label"],1,"Draw one box for each problem. Each box has one category and one subcategory. Separate problems need separate boxes."],
+["Process","You cannot decide by eye if the hat duplication is more than 5%. What does the SOP say to do?",["Guess and label it to be safe","Do not label, because it is unclear","Use the area measurement tool (Lasso A / Lasso B) in TCS","Ask another annotator to vote"],2,"Step 6: Use the area measurement tool in TCS when the 5% or 10% threshold is hard to judge by eye."]
+];
+
+const $=id=>document.getElementById(id);
+const qs=$("qs");let order=[],user=null,t0=0,busy=false;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function showDone(name){$("gate").style.display="none";$("exam").style.display="none";document.querySelector(".bar").style.display="none";
+  $("done").style.display="block";$("doneTxt").textContent=name?("Thank you, "+name+". Your answers have been submitted."):"You already took this exam. Only one attempt is allowed."}
+if(store.get("lg_exam_done")){showDone(store.get("lg_exam_name"))}
+function build(){
+  order=Q.map(q=>shuf(q[2].map((t,i)=>({t,c:i===q[3]}))));
+  qs.innerHTML=Q.map((q,i)=>`<section class="q"><div class="cat">${q[0]} · Question ${i+1}</div><h3>${q[1]}</h3>`+
+    order[i].map((o,k)=>`<label><input type="radio" name="q${i}" value="${k}">${o.t}</label>`).join("")+`</section>`).join("");
+  upd();
+}
+function upd(){
+  const n=Q.filter((_,i)=>document.querySelector(`input[name=q${i}]:checked`)).length;
+  $("cnt").textContent=n+" of "+Q.length+" answered";$("fill").style.width=(n/Q.length*100)+"%";
+}
+qs.addEventListener("change",upd);
+$("start").onclick=async()=>{
+  if(busy)return;
+  const name=$("nm").value.trim().replace(/\s+/g," "),email=$("em").value.trim().toLowerCase(),er=$("gerr");er.textContent="";
+  if(name.length<3||!name.includes(" ")){er.textContent="Enter your full real name (first name and last name).";return}
+  if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)){er.textContent="Enter a valid Gmail address that ends with @gmail.com.";return}
+  if(!confirm("You have only ONE attempt. You cannot retake the exam. Start now?"))return;
+  busy=true;$("start").disabled=true;er.textContent="Checking...";
+  try{
+    const s=await getDoc(doc(db,"exam_results",email));
+    if(s.exists()){er.textContent="This Gmail already submitted the exam. Only one attempt is allowed.";busy=false;$("start").disabled=false;return}
+  }catch(e){er.textContent="Cannot connect to the server. Check your internet and try again.";busy=false;$("start").disabled=false;return}
+  user={name,email};t0=Date.now();er.textContent="";busy=false;
+  $("gate").style.display="none";$("exam").style.display="block";document.querySelector(".bar").style.display="block";
+  build();window.scrollTo({top:0});
+};
+$("sub").onclick=async()=>{
+  if(busy||!user)return;
+  const n=Q.filter((_,i)=>document.querySelector(`input[name=q${i}]:checked`)).length;
+  if(!confirm(n<Q.length?("You answered "+n+" of "+Q.length+". Questions with no answer are marked wrong. Submit now? You cannot retake."):"Submit your final answers? You cannot retake."))return;
+  busy=true;$("sub").disabled=true;$("serr").textContent="Submitting...";
+  const by={},answers=[];let score=0;
+  Q.forEach((q,i)=>{
+    const ch=document.querySelector(`input[name=q${i}]:checked`),o=ch?order[i][+ch.value]:null,good=!!(o&&o.c);
+    by[q[0]]=by[q[0]]||{score:0,total:0};by[q[0]].total++;if(good){score++;by[q[0]].score++}
+    answers.push({n:i+1,cat:q[0],picked:o?o.t:null,correct:good});
+  });
+  try{
+    await setDoc(doc(db,"exam_results",user.email),{name:user.name,email:user.email,score,total:Q.length,
+      pct:Math.round(score/Q.length*100),byCategory:by,answers,durationSec:Math.round((Date.now()-t0)/1000),submittedAt:serverTimestamp()});
+    store.set("lg_exam_done","1");store.set("lg_exam_name",user.name);showDone(user.name);window.scrollTo({top:0});
+  }catch(e){$("serr").textContent="Submit failed. Check your internet and press Submit again. Do not close this page.";busy=false;$("sub").disabled=false}
+};
+</script>
+</body>
+</html>
